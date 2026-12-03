@@ -1,0 +1,38 @@
+name: Validacao
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm run dev -- --host 127.0.0.1 > /tmp/vite.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import { mkdirSync } from 'node:fs';
+          const browser = await chromium.launch();
+          const page = await browser.newPage({viewport:{width:1280,height:900}});
+          await page.goto('http://127.0.0.1:5173', {waitUntil:'networkidle'});
+          await page.getByRole('textbox',{name:'Nome'}).fill('Ana');
+          await page.getByRole('button',{name:'Adicionar'}).click();
+          await page.waitForFunction(()=>!document.body.innerText.includes('Carregando...'));
+          mkdirSync('docs',{recursive:true});
+          await page.screenshot({path:'docs/interface.png',fullPage:true});
+          await browser.close();
+          JS
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          sed -i 's|Pendente de execução local.|![Interface do aplicativo](docs/interface.png)|' README.md
+          git add README.md docs/interface.png
+          git diff --cached --quiet || git commit -m "Adiciona captura da interface"
+          git push
