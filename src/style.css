@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+ body { @apply bg-slate-100 text-slate-800 font-sans; }
+ button { @apply rounded-lg px-4 py-2 font-medium; }
+ input, select { @apply rounded-lg border border-slate-300 bg-white p-2; }
+}
