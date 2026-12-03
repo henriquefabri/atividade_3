@@ -33,4 +33,4 @@ Azul escuro, verde petróleo e fundo cinza claro, com fonte sem serifa e cartõe
 A consulta depende de internet. Dados omitidos pelo IBGE são apresentados como sem dados.
 
 ## Captura de tela
-Pendente de execução local.
+![Interface do aplicativo](docs/interface.png)
